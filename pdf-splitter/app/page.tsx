@@ -1,18 +1,16 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { PDFUpload } from "@/components/pdf-upload";
 import { PDFDownload } from "@/components/pdf-download";
 import { PDFProcessor } from "@/components/pdf-processor";
-import {
-  readPDFFile,
-  splitPDFPages,
-} from "@/lib/pdf-utils";
+import { readPDFFile, splitPDFPages } from "@/lib/pdf-utils";
 import type { AppState, PDFFile, PDFInfo } from "@/types";
 
 /**
- * 메인 페이지 - PDF 분할 서비스
- * Phase 7: 상태 관리 및 화면 전환 통합
+ * PDF 분할 서비스 - 단일 페이지
+ * 드래그앤드롭 → Progress → 페이지별 Grid(썸네일+다운로드)
  */
 export default function Home() {
   const [appState, setAppState] = useState<AppState>("upload");
@@ -37,27 +35,19 @@ export default function Home() {
         (percent) => setProgress(percent)
       );
 
-      const baseName = file.name.replace(/\.pdf$/i, "");
       setPdfInfo({
-        fileName: baseName,
+        fileName: file.name.replace(/\.pdf$/i, ""),
         totalPages: pages.length,
         pages,
       });
       setAppState("download");
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "PDF 처리 중 오류가 발생했습니다.";
-      setError(message);
+      setError(
+        err instanceof Error ? err.message : "PDF 처리 중 오류가 발생했습니다."
+      );
       setAppState("error");
     }
   }, []);
-
-  const handleFileUpload = useCallback(
-    (file: PDFFile) => {
-      processPDF(file);
-    },
-    [processPDF]
-  );
 
   const handleNewUpload = useCallback(() => {
     setPdfInfo(null);
@@ -71,54 +61,38 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <header className="mb-8 text-center sm:mb-12">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-            PDF 페이지 분할 서비스
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-            PDF 파일의 각 페이지를 독립적인 파일로 분할하여 다운로드하세요
-          </p>
-        </header>
-
-        <main className="space-y-6">
+    <div className="fixed inset-0 flex flex-col bg-background">
+      <main className="flex flex-1 flex-col overflow-auto">
+        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10">
+          <div className="flex flex-1 flex-col gap-6">
           {appState === "upload" && (
-            <section aria-label="PDF 업로드 영역">
-              <PDFUpload onFileUpload={handleFileUpload} />
-            </section>
+            <PDFUpload onFileUpload={processPDF} />
           )}
 
           {appState === "processing" && (
-            <section aria-label="처리 중">
-              <PDFProcessor message={progressMessage} progress={progress} />
-            </section>
+            <PDFProcessor message={progressMessage} progress={progress} />
           )}
 
           {appState === "download" && pdfInfo && (
-            <section aria-label="다운로드 영역">
-              <PDFDownload pdfInfo={pdfInfo} onNewUpload={handleNewUpload} />
-            </section>
+            <PDFDownload pdfInfo={pdfInfo} onNewUpload={handleNewUpload} />
           )}
 
           {appState === "error" && (
-            <section
-              aria-label="오류"
-              className="rounded-lg border border-destructive/50 bg-destructive/10 p-6 text-center"
-            >
-              <p className="text-destructive font-medium">{error}</p>
-              <button
+            <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-6 text-center">
+              <p className="font-medium text-destructive">{error}</p>
+              <Button
                 type="button"
+                variant="outline"
                 onClick={handleRetry}
-                className="mt-4 min-h-[44px] rounded-md border border-destructive/50 bg-background px-4 py-2 text-sm font-medium hover:bg-muted"
-                aria-label="다시 시도"
+                className="mt-4"
               >
                 다시 시도
-              </button>
-            </section>
+              </Button>
+            </div>
           )}
-        </main>
-      </div>
+          </div>
+        </div>
+      </main>
     </div>
   );
 }

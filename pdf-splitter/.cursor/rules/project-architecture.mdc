@@ -16,7 +16,7 @@ alwaysApply: true
 - **Tailwind CSS v4**: 유틸리티 퍼스트 CSS 프레임워크 (`@import "tailwindcss"`, `@theme inline` 문법)
 - **tw-animate-css**: Shadcn 애니메이션
 - **Shadcn/ui**: 컴포넌트 라이브러리 (new-york 스타일, slate 베이스 컬러, components.json 기준)
-- **CSS Variables**: 다크모드 및 테마 지원 (oklch 색상)
+- **CSS Variables**: 다크모드 및 테마 지원 (oklch 색상). **전체 서비스 다크모드 고정** (layout.tsx `html`에 `className="dark"`)
 - **Geist, Geist_Mono**: next/font/google 폰트 (layout.tsx)
 
 ### 주요 라이브러리
@@ -24,7 +24,7 @@ alwaysApply: true
 - **Radix UI**: 접근성 있는 UI 프리미티브 (`@radix-ui/react-slot`)
 - **Lucide React**: 아이콘 라이브러리
 - **Sonner**: 토스트 알림 (toast 대체, next-themes 연동)
-- **next-themes**: 다크/라이트 모드 (Sonner 테마 전환용)
+- **next-themes**: Sonner 토스트 테마용 (현재 전체 UI는 다크모드 고정)
 - **class-variance-authority, clsx, tailwind-merge**: Shadcn 스타일 유틸리티
 
 ## 프로젝트 구조
@@ -32,7 +32,7 @@ alwaysApply: true
 ```
 pdf-splitter/
 ├── app/                    # Next.js App Router
-│   ├── layout.tsx          # 루트 레이아웃 (Geist 폰트, 메타데이터)
+│   ├── layout.tsx          # 루트 레이아웃 (Geist 폰트, 메타데이터, 다크모드 고정 className="dark")
 │   ├── page.tsx            # 메인 페이지 (upload/processing/download/error 상태 전환, "use client")
 │   └── globals.css         # Tailwind v4, shadcn/tailwind.css, CSS 변수
 ├── components/
@@ -44,7 +44,8 @@ pdf-splitter/
 │   │   └── sonner.tsx      # useTheme 연동, Toaster
 │   ├── pdf-upload.tsx      # PDF 업로드 (드래그앤드롭, validateUploadFile 검증)
 │   ├── pdf-download.tsx    # PDF 다운로드 (페이지별 개별 다운로드)
-│   └── pdf-processor.tsx   # PDF 처리 상태 (로딩 인디케이터, 진행률 표시)
+│   ├── pdf-processor.tsx   # PDF 처리 상태 (로딩 인디케이터, 진행률 표시)
+│   └── pdf-thumbnail.tsx   # PDF 썸네일 (페이지 미리보기)
 ├── lib/
 │   ├── utils.ts            # cn 함수 (clsx + tailwind-merge)
 │   └── pdf-utils.ts        # PDF 처리 유틸리티 (검증/읽기/분할/다운로드)
@@ -162,6 +163,7 @@ npm run lint
 
 ## 참고사항
 
+- **다크모드 고정**: 전체 서비스가 다크모드로 고정됨. `layout.tsx`의 `html`에 `className="dark"` 적용
 - **Shadcn 컴포넌트 수정**: `components/ui/`의 컴포넌트는 직접 수정하지 않고, 필요시 확장하여 사용
 - **Sonner + next-themes**: `sonner.tsx`가 `useTheme` 사용. Toaster 사용 시 `ThemeProvider`를 layout에 감싸야 함
 - **타입 안정성**: 모든 컴포넌트와 함수에 TypeScript 타입 명시
