@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { PDFUpload } from "@/components/pdf-upload";
+import { RobotPDFHero } from "@/components/robot-pdf-hero";
 import { PDFDownload } from "@/components/pdf-download";
 import { PDFProcessor } from "@/components/pdf-processor";
 import { readPDFFile, splitPDFPages } from "@/lib/pdf-utils";
@@ -63,10 +63,12 @@ export default function Home() {
   return (
     <div className="fixed inset-0 flex flex-col bg-background">
       <main className="flex flex-1 flex-col overflow-auto">
-        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10">
+        <div
+          className={`mx-auto flex w-full flex-1 flex-col px-4 py-6 sm:px-6 sm:py-10 ${appState === "upload" ? "max-w-full" : "max-w-5xl"}`}
+        >
           <div className="flex flex-1 flex-col gap-6">
           {appState === "upload" && (
-            <PDFUpload onFileUpload={processPDF} />
+            <RobotPDFHero onFileUpload={processPDF} />
           )}
 
           {appState === "processing" && (
