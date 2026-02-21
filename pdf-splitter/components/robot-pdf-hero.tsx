@@ -99,15 +99,15 @@ export function RobotPDFHero({ onFileUpload }: RobotPDFHeroProps) {
         className="absolute inset-0 z-0"
       />
 
-      {/* 텍스트 오버레이 (pointer-events-none) */}
+      {/* 텍스트 오버레이 - 로봇 머리 위쪽에 배치 (pointer-events-none) */}
       <div
         className={cn(
-          'pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-4 pt-20 md:pt-32 lg:pt-40'
+          'pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-start px-4 pt-12 md:pt-16 lg:pt-20'
         )}
       >
         <div className="w-full max-w-2xl text-center text-white drop-shadow-lg">
           <h1 className="text-2xl font-bold md:text-3xl lg:text-4xl xl:text-5xl">
-            Interactive 3D Robot Whobee
+            PDF Robo Splitter
           </h1>
           <p className="mt-2 text-base text-white/90 md:text-lg">
             PDF를 로봇 위로 드래그하여 페이지별로 분할하세요
